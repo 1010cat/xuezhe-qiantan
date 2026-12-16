@@ -38,9 +38,9 @@ xuezhe-qiantan/
 
 在 `assets/essays.js` 的 `SS_ESSAYS` 数组添加对象：`{ id, cat, title, author, date, tags, body }`，body 为 HTML（段落用 `<p>`，引用用 `<blockquote>`）。提交到 GitHub 即自动发布。
 
-## 开通留言（giscus）
+## 留言（giscus）已开通
 
-1. 仓库 Settings → General → Features，勾选 Discussions；
-2. 访问 https://giscus.app 安装 giscus 应用并授权本仓库；
-3. 在 Discussions 页面确认「Announcements」分类存在（默认存在）；
-4. 用 giscus 配置页或 API 取得 repo-id 与 category-id，填入 `assets/app.js` 顶部的 `GISCUS` 配置即可。
+- 仓库已启用 Discussions，giscus 应用已安装并授权本仓库；
+- 配置在 `assets/app.js` 顶部 `GISCUS` 对象：repo-id `R_kgDOWVa8OA`，分类 Announcements `DIC_kwDOWVa8OM4DNmoJ`；
+- 映射用 `og:title`（每篇文章独立评论区，适合 hash 路由 SPA）；脚本动态挂到 `document.head` 注入（innerHTML 内的 script 不会执行）；
+- 访客用 GitHub 账号登录即可评论与点赞；站长在仓库 Discussions 页管理评论。
