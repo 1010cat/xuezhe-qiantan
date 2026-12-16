@@ -11,7 +11,7 @@
     repoId: "R_kgDOWVa8OA",
     category: "Announcements",
     categoryId: "DIC_kwDOWVa8OM4DNmoJ",
-    mapping: "pathname",
+    mapping: "og:title",
     theme: "light"
   };
 
@@ -264,13 +264,17 @@
   }
 
   function updateTitle(r) {
+    var titleText;
     if (r.name === "essay") {
       var e = essays.find(function (x) { return x.id === r.id; });
-      document.title = (e ? e.title + " · " : "") + "学者浅谈";
+      titleText = (e ? e.title + " · " : "") + "学者浅谈";
     } else {
       var names = { home: "学者浅谈 · 相谈梦乡", submit: "投稿 · 学者浅谈", guestbook: "留言 · 学者浅谈", about: "关于 · 学者浅谈" };
-      document.title = names[r.name] || "学者浅谈";
+      titleText = names[r.name] || "学者浅谈";
     }
+    document.title = titleText;
+    var og = document.querySelector('meta[property="og:title"]');
+    if (og) og.setAttribute("content", titleText);
   }
 
   function render() {
