@@ -147,8 +147,15 @@
         "</div>"
       );
     }
-    var div = document.createElement("div");
-    div.className = "giscus";
+    return '<div class="giscus" data-giscus-host="1"></div>';
+  }
+
+  // 脚本必须用 DOM 注入（innerHTML 中的 script 不会执行）
+  function mountGiscus() {
+    if (!GISCUS.repoId || !GISCUS.categoryId) return;
+    var host = document.querySelector(".giscus");
+    if (!host || host.dataset.mounted === "1") return;
+    host.dataset.mounted = "1";
     var script = document.createElement("script");
     script.src = "https://giscus.app/client.js";
     script.async = true;
@@ -164,8 +171,7 @@
     script.setAttribute("data-theme", GISCUS.theme);
     script.setAttribute("data-lang", "zh-CN");
     script.crossOrigin = "anonymous";
-    div.appendChild(script);
-    return div.outerHTML;
+    host.appendChild(script);
   }
 
   function renderSubmit() {
@@ -280,6 +286,7 @@
     updateTitle(r);
     closeNav();
     window.scrollTo(0, 0);
+    mountGiscus();
   }
 
   // 移动端导航
