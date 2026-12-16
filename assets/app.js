@@ -8,9 +8,9 @@
   // 留言（Giscus）配置：用户开通 GitHub Discussions 并安装 giscus 应用后，填上两个 id 即可。
   var GISCUS = {
     repo: "1010cat/xuezhe-qiantan",
-    repoId: "",          // 待开通后回填
+    repoId: "R_kgDOWVa8OA",
     category: "Announcements",
-    categoryId: "",      // 待开通后回填
+    categoryId: "DIC_kwDOWVa8OM4DNmoJ",
     mapping: "pathname",
     theme: "light"
   };
