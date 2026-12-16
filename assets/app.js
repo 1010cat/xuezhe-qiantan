@@ -151,14 +151,7 @@
   }
 
   // 脚本必须用 DOM 注入（innerHTML 中的 script 不会执行）
-  function mountGiscus() {
-    if (!GISCUS.repoId || !GISCUS.categoryId) return;
-    var host = document.querySelector(".giscus");
-    if (!host || host.dataset.mounted === "1") return;
-    host.dataset.mounted = "1";
-    var script = document.createElement("script");
-    script.src = "https://giscus.app/client.js";
-    script.async = true;
+  function giscusScriptAttrs(script) {
     script.setAttribute("data-repo", GISCUS.repo);
     script.setAttribute("data-repo-id", GISCUS.repoId);
     script.setAttribute("data-category", GISCUS.category);
@@ -171,7 +164,31 @@
     script.setAttribute("data-theme", GISCUS.theme);
     script.setAttribute("data-lang", "zh-CN");
     script.crossOrigin = "anonymous";
+  }
+
+  function injectGiscusScript(host, busted) {
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://giscus.app/client.js" + (busted ? "?t=" + Date.now() : "");
+    giscusScriptAttrs(script);
     host.appendChild(script);
+  }
+
+  function mountGiscus() {
+    if (!GISCUS.repoId || !GISCUS.categoryId) return;
+    var host = document.querySelector(".giscus");
+    if (!host || host.dataset.mounted === "1") return;
+    host.dataset.mounted = "1";
+    injectGiscusScript(host, false);
+    // 保险：若 5 秒后仍未生成评论框，带缓存破坏参数重试一次
+    window.setTimeout(function () {
+      var current = document.querySelector(".giscus");
+      if (!current || current.dataset.mounted !== "1") return;
+      if (!current.querySelector("iframe.giscus-frame")) {
+        while (current.firstChild) current.firstChild.remove();
+        injectGiscusScript(current, true);
+      }
+    }, 5000);
   }
 
   function renderSubmit() {
