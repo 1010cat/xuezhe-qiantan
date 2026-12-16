@@ -166,12 +166,13 @@
     script.crossOrigin = "anonymous";
   }
 
-  function injectGiscusScript(host, busted) {
+  function injectGiscusScript() {
     var script = document.createElement("script");
     script.async = true;
-    script.src = "https://giscus.app/client.js" + (busted ? "?t=" + Date.now() : "");
+    script.src = "https://giscus.app/client.js?t=" + Date.now();
     giscusScriptAttrs(script);
-    host.appendChild(script);
+    // 挂到 document.head（静态节点）比挂到 innerHTML 刚生成的子树更可靠
+    document.head.appendChild(script);
   }
 
   function mountGiscus() {
@@ -179,14 +180,13 @@
     var host = document.querySelector(".giscus");
     if (!host || host.dataset.mounted === "1") return;
     host.dataset.mounted = "1";
-    injectGiscusScript(host, false);
-    // 保险：若 5 秒后仍未生成评论框，带缓存破坏参数重试一次
+    injectGiscusScript();
+    // 保险：若 5 秒后仍未生成评论框，重试一次
     window.setTimeout(function () {
       var current = document.querySelector(".giscus");
       if (!current || current.dataset.mounted !== "1") return;
       if (!current.querySelector("iframe.giscus-frame")) {
-        while (current.firstChild) current.firstChild.remove();
-        injectGiscusScript(current, true);
+        injectGiscusScript();
       }
     }, 5000);
   }
