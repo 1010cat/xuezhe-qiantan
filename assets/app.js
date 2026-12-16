@@ -5,14 +5,11 @@
   var essays = window.SS_ESSAYS || [];
   var columns = window.SS_COLUMNS || [];
 
-  // 留言（Giscus）配置：用户开通 GitHub Discussions 并安装 giscus 应用后，填上两个 id 即可。
-  var GISCUS = {
-    repo: "1010cat/xuezhe-qiantan",
-    repoId: "R_kgDOWVa8OA",
-    category: "Announcements",
-    categoryId: "DIC_kwDOWVa8OM4DNmoJ",
-    mapping: "og:title",
-    theme: "light"
+  // 留言（Waline）配置：服务端部署完成后，把地址填入 serverURL 即可。
+  var WALINE = {
+    serverURL: "", // 例：https://xxx.service.tcloudbase.com
+    lang: "zh-CN",
+    placeholder: "以文会友，请留下雅言。"
   };
 
   var view = document.getElementById("view");
@@ -133,62 +130,43 @@
       "</article>" +
       '<section class="comments">' +
         '<h2 class="section-title"><span class="title-mark">评</span>论</h2>' +
-        renderGiscus() +
+        renderComments() +
       "</section>";
   }
 
-  function renderGiscus() {
-    if (!GISCUS.repoId || !GISCUS.categoryId) {
+  function renderComments() {
+    if (!WALINE.serverURL) {
       return (
         '<div class="giscus-placeholder">' +
-          "<p>留言功能尚未开通。</p>" +
-          "<p>开通步骤：① 在仓库 1010cat/xuezhe-qiantan 的设置中启用 Discussions；② 安装 giscus 应用；③ 告知站长完成接线。</p>" +
-          "<p>开通后，这里即可用 GitHub 账号留言交流。</p>" +
+          "<p>留言功能即将开通。</p>" +
+          "<p>服务端部署完成后即可使用：匿名留言、站长审核、邮件通知。</p>" +
         "</div>"
       );
     }
-    return '<div class="giscus" data-giscus-host="1"></div>';
+    return '<div id="waline" class="waline-host"></div>';
   }
 
-  // 脚本必须用 DOM 注入（innerHTML 中的 script 不会执行）
-  function giscusScriptAttrs(script) {
-    script.setAttribute("data-repo", GISCUS.repo);
-    script.setAttribute("data-repo-id", GISCUS.repoId);
-    script.setAttribute("data-category", GISCUS.category);
-    script.setAttribute("data-category-id", GISCUS.categoryId);
-    script.setAttribute("data-mapping", GISCUS.mapping);
-    script.setAttribute("data-strict", "0");
-    script.setAttribute("data-reactions-enabled", "1");
-    script.setAttribute("data-emit-metadata", "0");
-    script.setAttribute("data-input-position", "top");
-    script.setAttribute("data-theme", GISCUS.theme);
-    script.setAttribute("data-lang", "zh-CN");
-    script.crossOrigin = "anonymous";
-  }
-
-  function injectGiscusScript() {
-    var script = document.createElement("script");
-    script.async = true;
-    script.src = "https://giscus.app/client.js?t=" + Date.now();
-    giscusScriptAttrs(script);
-    // 挂到 document.head（静态节点）比挂到 innerHTML 刚生成的子树更可靠
-    document.head.appendChild(script);
-  }
-
-  function mountGiscus() {
-    if (!GISCUS.repoId || !GISCUS.categoryId) return;
-    var host = document.querySelector(".giscus");
+  function mountWaline() {
+    if (!WALINE.serverURL) return;
+    var host = document.getElementById("waline");
     if (!host || host.dataset.mounted === "1") return;
     host.dataset.mounted = "1";
-    injectGiscusScript();
-    // 保险：若 5 秒后仍未生成评论框，重试一次
-    window.setTimeout(function () {
-      var current = document.querySelector(".giscus");
-      if (!current || current.dataset.mounted !== "1") return;
-      if (!current.querySelector("iframe.giscus-frame")) {
-        injectGiscusScript();
-      }
-    }, 5000);
+    import("assets/vendor/waline.js").then(function (mod) {
+      mod.init({
+        el: "#waline",
+        serverURL: WALINE.serverURL,
+        lang: WALINE.lang,
+        login: "disable",
+        pageview: false,
+        dark: false,
+        search: false,
+        commentSorting: "latest",
+        reaction: true,
+        requiredMeta: ["nick"],
+        meta: ["nick", "mail", "link"],
+        placeholder: WALINE.placeholder
+      });
+    });
   }
 
   function renderSubmit() {
@@ -244,7 +222,7 @@
         '<p class="lead">所谓相谈梦乡，是谈出来的。诸位雅言，皆留于此。</p>' +
       "</div>" +
       '<section class="comments">' +
-        renderGiscus() +
+        renderComments() +
       "</section>";
   }
 
@@ -307,7 +285,7 @@
     updateTitle(r);
     closeNav();
     window.scrollTo(0, 0);
-    mountGiscus();
+    mountWaline();
   }
 
   // 移动端导航
